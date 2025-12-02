@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memorama Interactivo - Alcoholismo</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f8ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    color: #2c3e50;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 120px);
+    grid-gap: 10px;
+    margin-top: 20px;
+  }
+  .card {
+    width: 120px;
+    height: 100px;
+    background-color: #2c3e50;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    user-select: none;
+    transition: transform 0.3s;
+    perspective: 600px;
+  }
+  .card.flip {
+    transform: rotateY(180deg);
+    background-color: #ffe4e1;
+    color: #2c3e50;
+  }
+  .matched {
+    background-color: #90ee90 !important;
+    color: #2c3e50;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+<h1>Memorama sobre Alcoholismo</h1>
+<div class="grid" id="grid"></div>
+
+<script>
+// 15 pares de tarjetas
+const cardsData = [
+  {id:1, text:'¿Qué es el alcoholismo?'},
+  {id:1, text:'Es una enfermedad que provoca dependencia del alcohol.'},
+  {id:2, text:'Factores de riesgo del alcoholismo'},
+  {id:2, text:'Genética, ambiente social y psicológico.'},
+  {id:3, text:'Síntomas de consumo excesivo'},
+  {id:3, text:'Náuseas, pérdida de memoria y cambios de humor.'},
+  {id:4, text:'Efectos en el hígado'},
+  {id:4, text:'Cirrosis y hepatitis alcohólica.'},
+  {id:5, text:'Efectos sociales del alcoholismo'},
+  {id:5, text:'Problemas familiares, escolares y laborales.'},
+  {id:6, text:'Tratamientos disponibles'},
+  {id:6, text:'Terapias psicológicas y programas de desintoxicación.'},
+  {id:7, text:'Prevención'},
+  {id:7, text:'Educación, apoyo familiar y actividades recreativas.'},
+  {id:8, text:'Consecuencias en adolescentes'},
+  {id:8, text:'Bajo rendimiento escolar y riesgo de accidentes.'},
+  {id:9, text:'Alcohol y conducción'},
+  {id:9, text:'Aumenta el riesgo de accidentes graves.'},
+  {id:10, text:'Alcohol y salud mental'},
+  {id:10, text:'Depresión, ansiedad y agresividad.'},
+  {id:11, text:'¿Qué hacer ante la adicción?'},
+  {id:11, text:'Buscar ayuda profesional y apoyo familiar.'},
+  {id:12, text:'Mitos sobre el alcohol'},
+  {id:12, text:'Creencias falsas sobre “controlar” el consumo.'},
+  {id:13, text:'Alcohol y embarazo'},
+  {id:13, text:'Riesgo de malformaciones en el bebé.'},
+  {id:14, text:'Alcohol y deporte'},
+  {id:14, text:'Disminuye el rendimiento físico y la recuperación.'},
+  {id:15, text:'Señales de alerta'},
+  {id:15, text:'Cambios de humor, aislamiento y consumo oculto.'}
+];
+
+// Mezclar las tarjetas
+function shuffle(array){
+  for(let i=array.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [array[i], array[j]]=[array[j], array[i]];
+  }
+  return array;
+}
+
+const grid = document.getElementById('grid');
+let firstCard=null;
+let secondCard=null;
+let lock=false;
+
+// Crear tarjetas en HTML
+shuffle(cardsData).forEach(data=>{
+  const card = document.createElement('div');
+  card.classList.add('card');
+  card.dataset.id = data.id;
+  card.textContent = '';
+  card.addEventListener('click', ()=>flipCard(card, data.text));
+  grid.appendChild(card);
+});
+
+function flipCard(card, text){
+  if(lock || card.classList.contains('flip') || card.classList.contains('matched')) return;
+  card.classList.add('flip');
+  card.textContent = text;
+
+  if(!firstCard){
+    firstCard = card;
+  } else {
+    secondCard = card;
+    lock = true;
+    setTimeout(checkMatch, 1000);
+  }
+}
+
+function checkMatch(){
+  if(firstCard.dataset.id === secondCard.dataset.id){
+    firstCard.classList.add('matched');
+    secondCard.classList.add('matched');
+  } else {
+    firstCard.classList.remove('flip');
+    secondCard.classList.remove('flip');
+    firstCard.textContent = '';
+    secondCard.textContent = '';
+  }
+  firstCard=null;
+  secondCard=null;
+  lock=false;
+}
+</script>
+</body>
+</html>
